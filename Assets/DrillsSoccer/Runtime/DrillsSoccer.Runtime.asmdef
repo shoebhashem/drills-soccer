@@ -1,0 +1,16 @@
+{
+    "name": "DrillsSoccer.Runtime",
+    "rootNamespace": "DrillsSoccer.Runtime",
+    "references": [
+        "DrillsSoccer.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

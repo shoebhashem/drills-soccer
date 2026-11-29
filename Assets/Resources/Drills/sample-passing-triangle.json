@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "id": "official-passing-triangle",
+  "title": "Passing triangle and finish",
+  "description": "A plays to B, B finds C, C plays A in behind. A takes a touch and finishes.",
+  "setup": {
+    "pitch": { "width": 30, "length": 20 },
+    "objects": [
+      { "id": "cone-a", "type": "cone", "position": { "x": -6, "y": -6 } },
+      { "id": "cone-b", "type": "cone", "position": { "x": 6, "y": -6 } },
+      { "id": "cone-c", "type": "cone", "position": { "x": 0, "y": 0 } },
+      { "id": "goal", "type": "goal", "position": { "x": 0, "y": 10 }, "rotation": 180 }
+    ],
+    "players": [
+      { "id": "A", "team": "home", "role": "player", "label": "A", "start": { "x": -6, "y": -6 } },
+      { "id": "B", "team": "home", "role": "player", "label": "B", "start": { "x": 6, "y": -6 } },
+      { "id": "C", "team": "home", "role": "player", "label": "C", "start": { "x": 0, "y": 0 } },
+      { "id": "GK", "team": "away", "role": "goalkeeper", "label": "GK", "start": { "x": 0, "y": 9.3 } }
+    ],
+    "ball": { "ownerId": "A" }
+  },
+  "steps": [
+    {
+      "note": "A passes to B",
+      "actions": [
+        { "type": "pass", "playerId": "A", "toPlayerId": "B",
+          "touch": { "foot": "right", "footPart": "inside" },
+          "receive": { "foot": "left", "footPart": "inside" } }
+      ]
+    },
+    {
+      "note": "B passes to C",
+      "actions": [
+        { "type": "pass", "playerId": "B", "toPlayerId": "C",
+          "touch": { "foot": "right", "footPart": "inside" },
+          "receive": { "foot": "right", "footPart": "sole" } }
+      ]
+    },
+    {
+      "note": "A runs in behind, C plays the ball into the run",
+      "actions": [
+        { "type": "run", "playerId": "A", "target": { "x": -2, "y": 4 } },
+        { "type": "pass", "playerId": "C", "toPlayerId": "A", "delaySeconds": 0.5,
+          "touch": { "foot": "left", "footPart": "outside" },
+          "receive": { "foot": "right", "footPart": "inside" } }
+      ]
+    },
+    {
+      "note": "A dribbles at goal",
+      "actions": [
+        { "type": "dribble", "playerId": "A", "target": { "x": 0, "y": 6 },
+          "touch": { "foot": "right", "footPart": "laces" } }
+      ]
+    },
+    {
+      "note": "A finishes",
+      "actions": [
+        { "type": "shot", "playerId": "A", "target": { "x": 1.2, "y": 10 },
+          "touch": { "foot": "right", "footPart": "laces" } }
+      ]
+    }
+  ]
+}

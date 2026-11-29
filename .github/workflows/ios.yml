@@ -1,0 +1,13 @@
+# iOS is manual only, to save the limited macOS minutes.
+# Placeholder for a later milestone: build the Xcode project on Linux with GameCI,
+# then archive and upload to TestFlight on a macOS runner.
+name: iOS build (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  not-yet:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "iOS builds are not set up yet. They will be added at a TestFlight milestone."
