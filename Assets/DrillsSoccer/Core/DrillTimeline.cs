@@ -206,7 +206,7 @@ namespace DrillsSoccer.Core
 
             ResolvedAction ballAction = step.ballAction;
             DrillAction source = ballAction?.source;
-            bool ballMoving = ballAction != null && source.type != ActionType.Dribble && local >= ballAction.start;
+            bool ballMoving = ballAction != null && source.type != ActionType.Dribble && local > ballAction.start;
 
             if (!ballMoving)
             {
