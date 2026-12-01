@@ -61,10 +61,26 @@ Drills are stored as instructions, never as a rendered animation. Coordinates ar
 - **Every merge to `main`:** `Android build` runs the tests again, builds a signed APK (IL2CPP, ARM64), keeps it as a
   download on the run page for 14 days, and uploads it to Firebase App Distribution for the `testers` group.
   To use other groups, add a repository variable `FIREBASE_TESTER_GROUPS` (comma separated group aliases).
+- **Every merge to `main` (Google Play):** a second job builds a signed app bundle (`.aab`) and keeps it as a download.
+  When the repository variable `PLAY_UPLOAD` is `true`, it also uploads it to the Play **Internal testing** track
+  (never production). See "Google Play internal testing" below.
 - **iOS:** manual only (`iOS build (manual)` workflow), currently a placeholder, to save macOS minutes.
 
 Repository secrets used: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`, `FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT`.
+`ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`, `FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT`, and optionally `PLAY_SERVICE_ACCOUNT`.
+
+### Google Play internal testing (one-time setup, all doable from a phone browser)
+
+1. Play Console: create the app with package name `com.drillsoccer.app` (free, uses the existing developer account).
+2. Google Cloud console, Firebase project: enable the **Google Play Android Developer API**.
+3. Play Console > Users and permissions: invite the CI service account's email (the `client_email` in the
+   `FIREBASE_SERVICE_ACCOUNT` key) with release permissions for this app. To use a separate key instead,
+   add it as the secret `PLAY_SERVICE_ACCOUNT`.
+4. Download the `.aab` from a `DrillsSoccer-play-N` run artifact, upload it once by hand to
+   Testing > Internal testing (Play needs the first upload by hand), and add testers' Gmail addresses.
+   Keep Play App Signing on; the CI keystore becomes the upload key.
+5. Set the repository variable `PLAY_UPLOAD` to `true`. Every later merge to `main` then lands in Internal testing.
+   If Play rejects the upload because the app is still a draft, also set `PLAY_RELEASE_STATUS` to `draft`.
 
 ## Working locally
 
