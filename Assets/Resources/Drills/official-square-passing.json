@@ -99,7 +99,7 @@
   },
   "steps": [
     {
-      "note": "A passes to B and follows the pass.",
+      "note": "A passes to B.",
       "actions": [
         {
           "type": "pass",
@@ -113,20 +113,11 @@
             "foot": "left",
             "footPart": "inside"
           }
-        },
-        {
-          "type": "run",
-          "playerId": "A",
-          "target": {
-            "x": -5,
-            "y": 3
-          },
-          "delaySeconds": 0.3
         }
       ]
     },
     {
-      "note": "B passes to C and follows the pass.",
+      "note": "B passes to C. A follows the pass to B's corner.",
       "actions": [
         {
           "type": "pass",
@@ -143,17 +134,16 @@
         },
         {
           "type": "run",
-          "playerId": "B",
+          "playerId": "A",
           "target": {
-            "x": 3,
-            "y": 5
-          },
-          "delaySeconds": 0.3
+            "x": -5,
+            "y": 3
+          }
         }
       ]
     },
     {
-      "note": "C passes to D and follows the pass.",
+      "note": "C passes to D. B follows the pass to C's corner.",
       "actions": [
         {
           "type": "pass",
@@ -170,17 +160,16 @@
         },
         {
           "type": "run",
-          "playerId": "C",
+          "playerId": "B",
           "target": {
-            "x": 5,
-            "y": -3
-          },
-          "delaySeconds": 0.3
+            "x": 3,
+            "y": 5
+          }
         }
       ]
     },
     {
-      "note": "D passes to A and follows the pass. The pattern repeats.",
+      "note": "D passes to A. C follows the pass to D's corner.",
       "actions": [
         {
           "type": "pass",
@@ -197,12 +186,24 @@
         },
         {
           "type": "run",
+          "playerId": "C",
+          "target": {
+            "x": 5,
+            "y": -3
+          }
+        }
+      ]
+    },
+    {
+      "note": "D follows the pass to A's old corner. The pattern repeats.",
+      "actions": [
+        {
+          "type": "run",
           "playerId": "D",
           "target": {
             "x": -3,
             "y": -5
-          },
-          "delaySeconds": 0.3
+          }
         }
       ]
     }
