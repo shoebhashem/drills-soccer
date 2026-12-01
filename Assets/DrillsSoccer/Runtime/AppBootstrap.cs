@@ -1,51 +1,72 @@
+using System.Collections.Generic;
 using DrillsSoccer.Core;
+using DrillsSoccer.Runtime.Views;
 using UnityEngine;
 
 namespace DrillsSoccer.Runtime
 {
-    /// <summary>Entry point of the Main scene: sets up camera and light, loads the sample drill
-    /// and draws simple play/pause controls. The scene itself only holds this component.</summary>
+    /// <summary>Entry point of the Main scene: sets up cameras, light and the drill player,
+    /// loads the official drills and builds the screens. The scene itself only holds this component.</summary>
     public class AppBootstrap : MonoBehaviour
     {
         public const string SampleDrillResource = "Drills/sample-passing-triangle";
+        static readonly Color Sky = new Color(0.81f, 0.89f, 0.84f);
 
-        DrillPlayer _player;
-        string _error;
+        public AppUI UI { get; private set; }
+        public List<Drill> Drills { get; private set; }
 
         void Awake()
         {
             Application.targetFrameRate = 60;
-            EnsureCamera();
+            Camera clear = EnsureCameras(out DrillCameraRig rig);
             EnsureLight();
+            RenderSettings.ambientLight = new Color(0.55f, 0.6f, 0.58f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = Sky;
+            RenderSettings.fogStartDistance = 70f;
+            RenderSettings.fogEndDistance = 160f;
 
-            _player = new GameObject("DrillPlayer").AddComponent<DrillPlayer>();
-            var json = Resources.Load<TextAsset>(SampleDrillResource);
-            if (json == null)
+            DrillPlayer player = new GameObject("DrillPlayer").AddComponent<DrillPlayer>();
+            player.playOnLoad = false;
+
+            Drills = OfficialDrills.LoadAll();
+            if (Drills.Count > 0)
             {
-                _error = "Sample drill not found.";
-                return;
+                player.Load(Drills[0]);
+                rig.Frame(Drills[0].setup.pitch.width, Drills[0].setup.pitch.length);
+            }
+            else
+            {
+                Debug.LogError("No official drills could be loaded.");
             }
 
-            try
-            {
-                _player.LoadJson(json.text);
-            }
-            catch (DrillFormatException e)
-            {
-                _error = e.Message;
-            }
+            UI = AppUI.Create(player, rig, clear, Drills);
         }
 
-        static void EnsureCamera()
+        /// <summary>Two cameras: one that only clears the screen to the background colour,
+        /// and the main 3D camera that draws the pitch in the space between the top bar and the controls.</summary>
+        static Camera EnsureCameras(out DrillCameraRig rig)
         {
-            if (Camera.main != null) return;
-            var go = new GameObject("Main Camera") { tag = "MainCamera" };
-            Camera cam = go.AddComponent<Camera>();
+            var clearGo = new GameObject("Clear Camera");
+            Camera clear = clearGo.AddComponent<Camera>();
+            clear.clearFlags = CameraClearFlags.SolidColor;
+            clear.backgroundColor = new Color(0.957f, 0.961f, 0.969f);
+            clear.cullingMask = 0;
+            clear.depth = -10f;
+
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                var go = new GameObject("Main Camera") { tag = "MainCamera" };
+                cam = go.AddComponent<Camera>();
+            }
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.1f, 0.12f, 0.15f);
-            cam.fieldOfView = 50f;
-            go.transform.position = new Vector3(0f, 24f, -18f);
-            go.transform.LookAt(new Vector3(0f, 0f, 1f));
+            cam.backgroundColor = Sky;
+            cam.depth = 0f;
+            rig = cam.GetComponent<DrillCameraRig>();
+            if (rig == null) rig = cam.gameObject.AddComponent<DrillCameraRig>();
+            return clear;
         }
 
         static void EnsureLight()
@@ -54,44 +75,10 @@ namespace DrillsSoccer.Runtime
             var go = new GameObject("Sun");
             Light light = go.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.1f;
-            go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-        }
-
-        void OnGUI()
-        {
-            // Scale the simple UI so it is usable on phones.
-            float scale = Mathf.Max(1f, Screen.height / 720f);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float w = Screen.width / scale;
-            float h = Screen.height / scale;
-
-            GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = true };
-            GUIStyle button = new GUIStyle(GUI.skin.button) { fontSize = 22 };
-
-            if (_error != null)
-            {
-                GUI.Label(new Rect(16, 16, w - 32, 200), _error, text);
-                return;
-            }
-
-            DrillTimeline timeline = _player.Timeline;
-            if (timeline == null) return;
-
-            GUI.Label(new Rect(16, 12, w - 32, 32), timeline.Drill.title, text);
-            DrillFrame frame = _player.CurrentFrame;
-            if (frame != null && frame.stepIndex >= 0)
-            {
-                string note = timeline.Drill.steps[frame.stepIndex].note;
-                GUI.Label(new Rect(16, 44, w - 32, 60), $"Step {frame.stepIndex + 1}/{timeline.StepCount}: {note}", text);
-            }
-
-            float y = h - 76;
-            string playLabel = _player.IsPlaying ? "Pause" : (_player.IsFinished ? "Replay" : "Play");
-            if (GUI.Button(new Rect(16, y, 140, 60), playLabel, button)) _player.TogglePlay();
-            if (GUI.Button(new Rect(168, y, 140, 60), "Restart", button)) _player.Restart();
-            GUI.Label(new Rect(324, y + 16, 200, 32),
-                $"{_player.CurrentTime:0.0}s / {timeline.TotalDuration:0.0}s", text);
+            light.intensity = 1.0f;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.55f;
+            go.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
         }
     }
 }

@@ -2,7 +2,8 @@
     "name": "DrillsSoccer.Runtime",
     "rootNamespace": "DrillsSoccer.Runtime",
     "references": [
-        "DrillsSoccer.Core"
+        "DrillsSoccer.Core",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

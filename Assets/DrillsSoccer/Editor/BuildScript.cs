@@ -7,6 +7,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace DrillsSoccer.Editor
@@ -37,10 +38,50 @@ namespace DrillsSoccer.Editor
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, ApplicationId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            EnsureShadersIncluded();
             EnsureMainScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainScenePath, true) };
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Adds every shader the app creates materials from at runtime (<see cref="Materials.RequiredShaders"/>)
+        /// to "Always Included Shaders". Without this the build strips them and the 3D view draws pink.</summary>
+        public static void EnsureShadersIncluded()
+        {
+            UnityEngine.Object settings = GraphicsSettings.GetGraphicsSettings();
+            if (settings == null) throw new Exception("Graphics settings could not be loaded.");
+            var so = new SerializedObject(settings);
+            SerializedProperty list = so.FindProperty("m_AlwaysIncludedShaders");
+            foreach (string name in Materials.RequiredShaders)
+            {
+                Shader shader = Shader.Find(name);
+                if (shader == null) throw new Exception($"Shader '{name}' does not exist in this Unity version.");
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader) { present = true; break; }
+                }
+                if (present) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The shaders currently in "Always Included Shaders" (used by tests).</summary>
+        public static List<Shader> AlwaysIncludedShaders()
+        {
+            var result = new List<Shader>();
+            UnityEngine.Object settings = GraphicsSettings.GetGraphicsSettings();
+            if (settings == null) return result;
+            SerializedProperty list = new SerializedObject(settings).FindProperty("m_AlwaysIncludedShaders");
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue is Shader s) result.Add(s);
+            }
+            return result;
         }
 
         /// <summary>Creates the Main scene if it does not exist. It only holds <see cref="AppBootstrap"/>;

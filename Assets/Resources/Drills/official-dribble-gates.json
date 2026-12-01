@@ -1,0 +1,172 @@
+{
+  "formatVersion": 1,
+  "id": "official-dribble-gates",
+  "title": "Dribble through the gates",
+  "description": "Small cone gates spread across a square. Dribble through as many gates as you can, using both feet.",
+  "category": "Warm-up",
+  "equipment": "8 cones",
+  "area": "20 x 20 m",
+  "durationMinutes": 8,
+  "coachingPoints": [
+    "Small touches, ball close.",
+    "Head up between gates.",
+    "Change foot every gate."
+  ],
+  "setup": {
+    "pitch": {
+      "width": 20,
+      "length": 20
+    },
+    "objects": [
+      {
+        "id": "g1a",
+        "type": "cone",
+        "position": {
+          "x": -6,
+          "y": -3
+        }
+      },
+      {
+        "id": "g1b",
+        "type": "cone",
+        "position": {
+          "x": -4,
+          "y": -3
+        }
+      },
+      {
+        "id": "g2a",
+        "type": "cone",
+        "position": {
+          "x": 3,
+          "y": -1
+        }
+      },
+      {
+        "id": "g2b",
+        "type": "cone",
+        "position": {
+          "x": 5,
+          "y": -1
+        }
+      },
+      {
+        "id": "g3a",
+        "type": "cone",
+        "position": {
+          "x": -4,
+          "y": 5
+        }
+      },
+      {
+        "id": "g3b",
+        "type": "cone",
+        "position": {
+          "x": -2,
+          "y": 5
+        }
+      },
+      {
+        "id": "g4a",
+        "type": "cone",
+        "position": {
+          "x": 4,
+          "y": 7
+        }
+      },
+      {
+        "id": "g4b",
+        "type": "cone",
+        "position": {
+          "x": 6,
+          "y": 7
+        }
+      }
+    ],
+    "players": [
+      {
+        "id": "A",
+        "team": "home",
+        "role": "player",
+        "label": "A",
+        "start": {
+          "x": -7,
+          "y": -8
+        }
+      }
+    ],
+    "ball": {
+      "ownerId": "A"
+    }
+  },
+  "steps": [
+    {
+      "note": "A dribbles through gate 1. Right foot, outside.",
+      "actions": [
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": -5,
+            "y": -1
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "outside"
+          }
+        }
+      ]
+    },
+    {
+      "note": "A turns and dribbles through gate 2. Left foot, inside.",
+      "actions": [
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": 4,
+            "y": 1
+          },
+          "touch": {
+            "foot": "left",
+            "footPart": "inside"
+          }
+        }
+      ]
+    },
+    {
+      "note": "A dribbles through gate 3. Right foot, laces.",
+      "actions": [
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": -3,
+            "y": 7
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          }
+        }
+      ]
+    },
+    {
+      "note": "A dribbles through gate 4. Left foot, outside.",
+      "actions": [
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": 5,
+            "y": 9
+          },
+          "touch": {
+            "foot": "left",
+            "footPart": "outside"
+          }
+        }
+      ]
+    }
+  ]
+}

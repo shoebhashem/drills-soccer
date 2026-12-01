@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "DrillsSoccer.Core",
-        "DrillsSoccer.Runtime"
+        "DrillsSoccer.Runtime",
+        "DrillsSoccer.Editor"
     ],
     "includePlatforms": [
         "Editor"
