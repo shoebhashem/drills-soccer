@@ -76,13 +76,14 @@ jobs:
         env:
           APK_PATH: ${{ steps.apk.outputs.path }}
         run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          BADGING=$("$BT/aapt2" dump badging "$APK_PATH")
+          # The free-disk-space step removes the runner's Android SDK, so get the two tools from Ubuntu.
+          sudo apt-get update -qq && sudo apt-get install -y -qq aapt apksigner > /dev/null
+          BADGING=$(aapt dump badging "$APK_PATH")
           PKG=$(echo "$BADGING" | grep -m1 '^package:')
-          MIN=$(echo "$BADGING" | grep -m1 '^minSdkVersion:' || echo 'minSdkVersion: ?')
+          MIN=$(echo "$BADGING" | grep -m1 -E '^(sdkVersion|minSdkVersion):' || echo 'minSdkVersion: ?')
           TARGET=$(echo "$BADGING" | grep -m1 '^targetSdkVersion:' || echo 'targetSdkVersion: ?')
           ABIS=$(echo "$BADGING" | grep -m1 '^native-code:' || echo 'native-code: none')
-          SIG=$("$BT/apksigner" verify --verbose "$APK_PATH" | grep -E '^Verified using v[0-9]' )
+          SIG=$(apksigner verify --verbose "$APK_PATH" | grep -E '^Verified using v[0-9]' )
           {
             echo "### APK check"
             echo '```'
