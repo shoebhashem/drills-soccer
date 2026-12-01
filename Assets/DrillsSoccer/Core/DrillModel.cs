@@ -156,6 +156,16 @@ namespace DrillsSoccer.Core
         public string id;
         public string title;
         public string description;
+        /// <summary>Optional library info: e.g. "Passing", "Finishing", "Possession", "Warm-up".</summary>
+        public string category;
+        /// <summary>Optional, e.g. "3 cones, 1 goal".</summary>
+        public string equipment;
+        /// <summary>Optional, e.g. "30 x 20 m".</summary>
+        public string area;
+        /// <summary>Optional suggested length of the exercise in minutes.</summary>
+        public int durationMinutes;
+        /// <summary>Optional short tips shown in the Details panel.</summary>
+        public List<string> coachingPoints = new List<string>();
         public DrillSetup setup = new DrillSetup();
         public List<DrillStep> steps = new List<DrillStep>();
     }

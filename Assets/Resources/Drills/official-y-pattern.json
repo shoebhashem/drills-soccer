@@ -1,0 +1,193 @@
+{
+  "formatVersion": 1,
+  "id": "official-y-pattern",
+  "title": "Y passing pattern",
+  "description": "Two passes up the middle, a lay-off, and a ball out wide. Everyone moves to the next position.",
+  "category": "Passing",
+  "equipment": "4 cones",
+  "area": "25 x 20 m",
+  "durationMinutes": 12,
+  "coachingPoints": [
+    "Show for the ball with an open body.",
+    "Lay-offs are firm and to the safe foot.",
+    "Switch the ball with pace."
+  ],
+  "setup": {
+    "pitch": {
+      "width": 20,
+      "length": 25
+    },
+    "objects": [
+      {
+        "id": "c1",
+        "type": "cone",
+        "position": {
+          "x": 0,
+          "y": -10
+        }
+      },
+      {
+        "id": "c2",
+        "type": "cone",
+        "position": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "id": "c3",
+        "type": "cone",
+        "position": {
+          "x": -6,
+          "y": 9
+        }
+      },
+      {
+        "id": "c4",
+        "type": "cone",
+        "position": {
+          "x": 7,
+          "y": 9
+        }
+      }
+    ],
+    "players": [
+      {
+        "id": "A",
+        "team": "home",
+        "role": "player",
+        "label": "A",
+        "start": {
+          "x": 0,
+          "y": -10
+        }
+      },
+      {
+        "id": "B",
+        "team": "home",
+        "role": "player",
+        "label": "B",
+        "start": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "id": "C",
+        "team": "home",
+        "role": "player",
+        "label": "C",
+        "start": {
+          "x": -4,
+          "y": -9
+        }
+      },
+      {
+        "id": "D",
+        "team": "home",
+        "role": "player",
+        "label": "D",
+        "start": {
+          "x": 7,
+          "y": 9
+        }
+      }
+    ],
+    "ball": {
+      "ownerId": "A"
+    }
+  },
+  "steps": [
+    {
+      "note": "A passes up to B. C moves up to support.",
+      "actions": [
+        {
+          "type": "pass",
+          "playerId": "A",
+          "toPlayerId": "B",
+          "touch": {
+            "foot": "right",
+            "footPart": "inside"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "inside"
+          }
+        },
+        {
+          "type": "run",
+          "playerId": "C",
+          "target": {
+            "x": -2,
+            "y": -4
+          }
+        }
+      ]
+    },
+    {
+      "note": "B lays it back to C. Left foot, inside.",
+      "actions": [
+        {
+          "type": "pass",
+          "playerId": "B",
+          "toPlayerId": "C",
+          "touch": {
+            "foot": "left",
+            "footPart": "inside"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "inside"
+          }
+        }
+      ]
+    },
+    {
+      "note": "C plays a long pass out wide to D. Right foot, laces.",
+      "actions": [
+        {
+          "type": "pass",
+          "playerId": "C",
+          "toPlayerId": "D",
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "inside"
+          }
+        }
+      ]
+    },
+    {
+      "note": "Everyone moves to the next position.",
+      "actions": [
+        {
+          "type": "run",
+          "playerId": "A",
+          "target": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        {
+          "type": "run",
+          "playerId": "B",
+          "target": {
+            "x": 7,
+            "y": 7
+          }
+        },
+        {
+          "type": "run",
+          "playerId": "C",
+          "target": {
+            "x": 0,
+            "y": -10
+          }
+        }
+      ]
+    }
+  ]
+}

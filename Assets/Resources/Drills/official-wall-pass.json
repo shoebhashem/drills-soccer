@@ -1,0 +1,168 @@
+{
+  "formatVersion": 1,
+  "id": "official-wall-pass",
+  "title": "Wall pass (one-two) and shot",
+  "description": "A dribbles at a mannequin, uses B as a wall to get past it, and finishes.",
+  "category": "Finishing",
+  "equipment": "2 cones, 1 mannequin, 1 goal",
+  "area": "30 x 25 m",
+  "durationMinutes": 12,
+  "coachingPoints": [
+    "Commit the defender before you pass.",
+    "Wall player: one touch, back into the path.",
+    "Accelerate after the pass."
+  ],
+  "setup": {
+    "pitch": {
+      "width": 25,
+      "length": 30
+    },
+    "objects": [
+      {
+        "id": "c1",
+        "type": "cone",
+        "position": {
+          "x": -2,
+          "y": -10
+        }
+      },
+      {
+        "id": "c2",
+        "type": "cone",
+        "position": {
+          "x": -8,
+          "y": 1
+        }
+      },
+      {
+        "id": "m1",
+        "type": "mannequin",
+        "position": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      {
+        "id": "goal",
+        "type": "goal",
+        "position": {
+          "x": 0,
+          "y": 15
+        },
+        "rotation": 180
+      }
+    ],
+    "players": [
+      {
+        "id": "A",
+        "team": "home",
+        "role": "player",
+        "label": "A",
+        "start": {
+          "x": -2,
+          "y": -10
+        }
+      },
+      {
+        "id": "B",
+        "team": "home",
+        "role": "player",
+        "label": "B",
+        "start": {
+          "x": -8,
+          "y": 1
+        }
+      },
+      {
+        "id": "GK",
+        "team": "away",
+        "role": "goalkeeper",
+        "label": "GK",
+        "start": {
+          "x": 0,
+          "y": 14
+        }
+      }
+    ],
+    "ball": {
+      "ownerId": "A"
+    }
+  },
+  "steps": [
+    {
+      "note": "A dribbles towards the mannequin.",
+      "actions": [
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": -1,
+            "y": -3
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          }
+        }
+      ]
+    },
+    {
+      "note": "A passes to B. Right foot, inside.",
+      "actions": [
+        {
+          "type": "pass",
+          "playerId": "A",
+          "toPlayerId": "B",
+          "touch": {
+            "foot": "right",
+            "footPart": "inside"
+          }
+        }
+      ]
+    },
+    {
+      "note": "A runs past the mannequin. B returns it first time with the left inside.",
+      "actions": [
+        {
+          "type": "run",
+          "playerId": "A",
+          "target": {
+            "x": 2,
+            "y": 7
+          }
+        },
+        {
+          "type": "pass",
+          "playerId": "B",
+          "toPlayerId": "A",
+          "touch": {
+            "foot": "left",
+            "footPart": "inside"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "inside"
+          },
+          "delaySeconds": 0.4
+        }
+      ]
+    },
+    {
+      "note": "A shoots. Right foot, laces.",
+      "actions": [
+        {
+          "type": "shot",
+          "playerId": "A",
+          "target": {
+            "x": -1.8,
+            "y": 15
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          }
+        }
+      ]
+    }
+  ]
+}

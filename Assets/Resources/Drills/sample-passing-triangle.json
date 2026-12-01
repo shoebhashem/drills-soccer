@@ -3,60 +3,197 @@
   "id": "official-passing-triangle",
   "title": "Passing triangle and finish",
   "description": "A plays to B, B finds C, C plays A in behind. A takes a touch and finishes.",
+  "category": "Finishing",
+  "equipment": "3 cones, 1 goal",
+  "area": "30 x 20 m",
+  "durationMinutes": 10,
+  "coachingPoints": [
+    "Receive on the back foot, open to the next pass.",
+    "Time the run so you arrive as the ball arrives.",
+    "Finish low and early."
+  ],
   "setup": {
-    "pitch": { "width": 30, "length": 20 },
+    "pitch": {
+      "width": 30,
+      "length": 20
+    },
     "objects": [
-      { "id": "cone-a", "type": "cone", "position": { "x": -6, "y": -6 } },
-      { "id": "cone-b", "type": "cone", "position": { "x": 6, "y": -6 } },
-      { "id": "cone-c", "type": "cone", "position": { "x": 0, "y": 0 } },
-      { "id": "goal", "type": "goal", "position": { "x": 0, "y": 10 }, "rotation": 180 }
+      {
+        "id": "cone-a",
+        "type": "cone",
+        "position": {
+          "x": -6,
+          "y": -6
+        }
+      },
+      {
+        "id": "cone-b",
+        "type": "cone",
+        "position": {
+          "x": 6,
+          "y": -6
+        }
+      },
+      {
+        "id": "cone-c",
+        "type": "cone",
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "goal",
+        "type": "goal",
+        "position": {
+          "x": 0,
+          "y": 10
+        },
+        "rotation": 180
+      }
     ],
     "players": [
-      { "id": "A", "team": "home", "role": "player", "label": "A", "start": { "x": -6, "y": -6 } },
-      { "id": "B", "team": "home", "role": "player", "label": "B", "start": { "x": 6, "y": -6 } },
-      { "id": "C", "team": "home", "role": "player", "label": "C", "start": { "x": 0, "y": 0 } },
-      { "id": "GK", "team": "away", "role": "goalkeeper", "label": "GK", "start": { "x": 0, "y": 9.3 } }
+      {
+        "id": "A",
+        "team": "home",
+        "role": "player",
+        "label": "A",
+        "start": {
+          "x": -6,
+          "y": -6
+        }
+      },
+      {
+        "id": "B",
+        "team": "home",
+        "role": "player",
+        "label": "B",
+        "start": {
+          "x": 6,
+          "y": -6
+        }
+      },
+      {
+        "id": "C",
+        "team": "home",
+        "role": "player",
+        "label": "C",
+        "start": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "GK",
+        "team": "away",
+        "role": "goalkeeper",
+        "label": "GK",
+        "start": {
+          "x": 0,
+          "y": 9.3
+        }
+      }
     ],
-    "ball": { "ownerId": "A" }
+    "ball": {
+      "ownerId": "A"
+    }
   },
   "steps": [
     {
       "note": "A passes to B",
       "actions": [
-        { "type": "pass", "playerId": "A", "toPlayerId": "B",
-          "touch": { "foot": "right", "footPart": "inside" },
-          "receive": { "foot": "left", "footPart": "inside" } }
+        {
+          "type": "pass",
+          "playerId": "A",
+          "toPlayerId": "B",
+          "touch": {
+            "foot": "right",
+            "footPart": "inside"
+          },
+          "receive": {
+            "foot": "left",
+            "footPart": "inside"
+          }
+        }
       ]
     },
     {
       "note": "B passes to C",
       "actions": [
-        { "type": "pass", "playerId": "B", "toPlayerId": "C",
-          "touch": { "foot": "right", "footPart": "inside" },
-          "receive": { "foot": "right", "footPart": "sole" } }
+        {
+          "type": "pass",
+          "playerId": "B",
+          "toPlayerId": "C",
+          "touch": {
+            "foot": "right",
+            "footPart": "inside"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "sole"
+          }
+        }
       ]
     },
     {
       "note": "A runs in behind, C plays the ball into the run",
       "actions": [
-        { "type": "run", "playerId": "A", "target": { "x": -2, "y": 4 } },
-        { "type": "pass", "playerId": "C", "toPlayerId": "A", "delaySeconds": 0.5,
-          "touch": { "foot": "left", "footPart": "outside" },
-          "receive": { "foot": "right", "footPart": "inside" } }
+        {
+          "type": "run",
+          "playerId": "A",
+          "target": {
+            "x": -2,
+            "y": 4
+          }
+        },
+        {
+          "type": "pass",
+          "playerId": "C",
+          "toPlayerId": "A",
+          "delaySeconds": 0.5,
+          "touch": {
+            "foot": "left",
+            "footPart": "outside"
+          },
+          "receive": {
+            "foot": "right",
+            "footPart": "inside"
+          }
+        }
       ]
     },
     {
       "note": "A dribbles at goal",
       "actions": [
-        { "type": "dribble", "playerId": "A", "target": { "x": 0, "y": 6 },
-          "touch": { "foot": "right", "footPart": "laces" } }
+        {
+          "type": "dribble",
+          "playerId": "A",
+          "target": {
+            "x": 0,
+            "y": 6
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          }
+        }
       ]
     },
     {
       "note": "A finishes",
       "actions": [
-        { "type": "shot", "playerId": "A", "target": { "x": 1.2, "y": 10 },
-          "touch": { "foot": "right", "footPart": "laces" } }
+        {
+          "type": "shot",
+          "playerId": "A",
+          "target": {
+            "x": 1.2,
+            "y": 10
+          },
+          "touch": {
+            "foot": "right",
+            "footPart": "laces"
+          }
+        }
       ]
     }
   ]

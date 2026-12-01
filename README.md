@@ -11,10 +11,11 @@ Unity 6.3 LTS (`6000.3.28f1`), C#, one codebase for Android and iOS.
 | Folder | What it holds |
 | --- | --- |
 | `Assets/DrillsSoccer/Core` | The drill format (data model), JSON reading/writing with versioning, and the timeline that computes where everything is at any moment. No Unity dependency. |
-| `Assets/DrillsSoccer/Runtime` | `DrillPlayer` (draws simple shapes and plays a drill) and `AppBootstrap` (app entry point with play/pause). |
+| `Assets/DrillsSoccer/Runtime` | `DrillPlayer` (pitch, equipment, human-like `PlayerFigure`s, ball and movement lines), `DrillCameraRig` (3D / top view), `Materials` (the only place materials are made, see the pink note below), `OfficialDrills`, `AppBootstrap` (entry point). |
+| `Assets/DrillsSoccer/Runtime/Views` | The screens, built in code with uGUI: drill library, drill viewer, details panel. |
 | `Assets/DrillsSoccer/Editor` | `BuildScript`: all player/build settings in code (package name `com.drillsoccer.app`), used by CI. |
 | `Assets/DrillsSoccer/Tests` | EditMode tests (format and timing) and PlayMode tests (the sample drill plays through). |
-| `Assets/Resources/Drills` | Sample drill JSON. |
+| `Assets/Resources/Drills` | The 6 official drills (JSON). |
 | `.github/workflows` | CI: tests on every pull request; signed Android build to Firebase App Distribution on merge to `main`. |
 
 The `Main` scene is created by code (menu **Drills Soccer → Open Main Scene**, and automatically during CI builds).
@@ -51,6 +52,7 @@ Drills are stored as instructions, never as a rendered animation. Coordinates ar
   A pass to a running player arrives when the runner arrives.
 - **Feet:** `left`, `right`. **Foot parts:** `inside`, `outside`, `laces`, `sole`, `heel`, `toe`, `thigh`, `chest`, `head`.
 - **Teams:** `home`, `away`, `neutral`. **Objects:** `cone`, `goal`, `miniGoal`, `mannequin`, `pole`.
+- **Optional library info:** `category`, `equipment`, `area`, `durationMinutes`, `coachingPoints` (list of strings).
 - **Versioning:** `formatVersion` is required. Older versions are migrated on load (`DrillSerializer.Migrate`);
   newer versions are rejected with an "update the app" message. Unknown extra fields are ignored, so adding optional
   fields does not need a version bump. Renaming or removing fields does.
@@ -88,3 +90,11 @@ Repository secrets used: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `ANDR
 2. Open this folder in Unity Hub. First import takes a few minutes.
 3. **Drills Soccer → Open Main Scene**, then press Play.
 4. Tests: **Window → General → Test Runner**, run EditMode and PlayMode.
+
+## Why the app was pink, and what stops it coming back
+
+A Unity build leaves out every shader that no asset references. The app creates its materials in code, so the
+shader was left out and Unity drew everything in its "missing shader" pink. Now every material comes from
+`Materials`, which uses only the shaders in `Materials.RequiredShaders`, and `BuildScript.EnsureShadersIncluded`
+adds those to *Always Included Shaders* before each build. Two tests guard this: one checks the build setting,
+the other checks every renderer of every official drill uses one of those shaders.

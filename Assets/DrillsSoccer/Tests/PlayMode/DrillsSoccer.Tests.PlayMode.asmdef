@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "DrillsSoccer.Core",
-        "DrillsSoccer.Runtime"
+        "DrillsSoccer.Runtime",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

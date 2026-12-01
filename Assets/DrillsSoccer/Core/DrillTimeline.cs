@@ -17,6 +17,32 @@ namespace DrillsSoccer.Core
         public DrillAction ballAction;
     }
 
+    public enum TouchKind
+    {
+        /// <summary>The ball is played: pass or shot.</summary>
+        Strike,
+        /// <summary>The ball is received after a pass.</summary>
+        Receive,
+        /// <summary>The ball is carried: the whole dribble.</summary>
+        Dribble
+    }
+
+    /// <summary>A moment where a player touches the ball, with which foot and which part of it.
+    /// Used by the viewer to animate the right leg and show the foot badge.</summary>
+    public class TouchEvent
+    {
+        public float time;
+        /// <summary>How long the touch stays highlighted.</summary>
+        public float duration;
+        public string playerId;
+        public TouchKind kind;
+        /// <summary>Never null: defaults to right foot, inside.</summary>
+        public Touch touch;
+        /// <summary>The direction the player faces for this touch (towards the ball's target, or towards the passer).</summary>
+        public Vec2 direction;
+        public int stepIndex;
+    }
+
     /// <summary>Turns a drill's steps into exact timings and answers "where is everything at time t".
     /// Pure logic with no Unity dependency, so it is fully covered by EditMode tests.</summary>
     public class DrillTimeline
@@ -26,6 +52,7 @@ namespace DrillsSoccer.Core
         public const float DefaultPassSpeed = 12f;    // m/s, firm ground pass
         public const float DefaultShotSpeed = 20f;    // m/s
         public const float MinActionDuration = 0.4f;  // s, keeps tiny moves visible
+        public const float TouchHighlightSeconds = 1.2f;
 
         class ResolvedAction
         {
@@ -64,6 +91,24 @@ namespace DrillsSoccer.Core
         public int StepCount => _steps.Count;
 
         public StepTiming GetStepTiming(int index) => _steps[index].timing;
+
+        /// <summary>Every ball touch in time order: strikes, receives and dribbles.</summary>
+        public IReadOnlyList<TouchEvent> Touches => _touches;
+        readonly List<TouchEvent> _touches = new List<TouchEvent>();
+
+        /// <summary>The pass, shot or dribble of a step, or null if the step has none.</summary>
+        public DrillAction GetBallAction(int index) => _steps[index].ballAction?.source;
+
+        /// <summary>Index of the step playing at <paramref name="time"/> (the last step after the end), or -1 with no steps.</summary>
+        public int StepIndexAt(float time)
+        {
+            if (_steps.Count == 0) return -1;
+            for (int i = 0; i < _steps.Count; i++)
+            {
+                if (time < _steps[i].timing.End) return i;
+            }
+            return _steps.Count - 1;
+        }
 
         /// <summary>Builds the timeline. Throws <see cref="DrillFormatException"/> if the drill
         /// does not make sense to play (e.g. a player passes without having the ball).</summary>
@@ -163,6 +208,45 @@ namespace DrillsSoccer.Core
             }
 
             TotalDuration = clock;
+            BuildTouches();
+        }
+
+        void BuildTouches()
+        {
+            for (int i = 0; i < _steps.Count; i++)
+            {
+                StepData step = _steps[i];
+                ResolvedAction b = step.ballAction;
+                if (b == null) continue;
+                DrillAction a = b.source;
+                float at = step.timing.start + b.start;
+                Vec2 dir = new Vec2(b.to.x - b.from.x, b.to.y - b.from.y);
+                bool dribble = a.type == ActionType.Dribble;
+                _touches.Add(new TouchEvent
+                {
+                    time = at,
+                    duration = dribble ? b.duration : TouchHighlightSeconds,
+                    playerId = a.playerId,
+                    kind = dribble ? TouchKind.Dribble : TouchKind.Strike,
+                    touch = a.touch ?? new Touch(),
+                    direction = dir,
+                    stepIndex = i
+                });
+                if (a.type == ActionType.Pass && a.receive != null)
+                {
+                    _touches.Add(new TouchEvent
+                    {
+                        time = at + b.duration,
+                        duration = TouchHighlightSeconds,
+                        playerId = a.toPlayerId,
+                        kind = TouchKind.Receive,
+                        touch = a.receive,
+                        direction = new Vec2(-dir.x, -dir.y),
+                        stepIndex = i
+                    });
+                }
+            }
+            _touches.Sort((x, y) => x.time.CompareTo(y.time));
         }
 
         static float DurationFor(DrillAction a, float distance, float speed)
