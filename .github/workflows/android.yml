@@ -69,6 +69,30 @@ jobs:
           if [ -z "$APK" ]; then echo "No APK was produced"; exit 1; fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
 
+      # Catch APKs that phones would refuse before testers ever see them:
+      # no 64-bit code (Pixel 7 and later are 64-bit only), not signed, or debuggable.
+      # The facts are also written to the run summary for easy reading on a phone.
+      - name: Check APK installs on modern phones
+        env:
+          APK_PATH: ${{ steps.apk.outputs.path }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          BADGING=$("$BT/aapt2" dump badging "$APK_PATH")
+          PKG=$(echo "$BADGING" | grep -m1 '^package:')
+          MIN=$(echo "$BADGING" | grep -m1 '^minSdkVersion:' || echo 'minSdkVersion: ?')
+          TARGET=$(echo "$BADGING" | grep -m1 '^targetSdkVersion:' || echo 'targetSdkVersion: ?')
+          ABIS=$(echo "$BADGING" | grep -m1 '^native-code:' || echo 'native-code: none')
+          SIG=$("$BT/apksigner" verify --verbose "$APK_PATH" | grep -E '^Verified using v[0-9]' )
+          {
+            echo "### APK check"
+            echo '```'
+            echo "$PKG"; echo "$MIN"; echo "$TARGET"; echo "$ABIS"; echo "$SIG"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$ABIS" | grep -q "arm64-v8a" || { echo "::error::APK has no arm64-v8a code; 64-bit-only phones cannot install it"; exit 1; }
+          echo "$SIG" | grep -Eq 'v2 scheme.*true|v3 scheme.*true' || { echo "::error::APK is not signed with v2/v3 scheme"; exit 1; }
+          if echo "$BADGING" | grep -q "application-debuggable"; then echo "::error::APK is debuggable"; exit 1; fi
+
       - name: Keep APK as a download
         uses: actions/upload-artifact@v4
         with:
