@@ -7,7 +7,7 @@ namespace DrillsSoccer.Tests
     /// <summary>Small helpers to build drills in code for tests.</summary>
     public static class TestDrills
     {
-        public const string SamplePath = "Assets/Resources/Drills/sample-passing-triangle.json";
+        public const string SamplePath = "Assets/DrillsSoccer/Tests/Data/sample-passing-triangle.json";
 
         public static string SampleJson() => File.ReadAllText(SamplePath);
 

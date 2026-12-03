@@ -61,6 +61,34 @@ namespace DrillsSoccer.Runtime.Views
             }
         }
 
+        static Sprite _ring;
+
+        /// <summary>A white ring (circle outline, about 6% of the diameter thick).</summary>
+        public static Sprite RingSprite
+        {
+            get
+            {
+                if (_ring != null) return _ring;
+                const int size = 128;
+                const float r = 64f, w = 4f;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Ring" };
+                var px = new Color[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float d = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
+                        float a = Mathf.Clamp01(w / 2f - Mathf.Abs(d - (r - w)) + 0.5f);
+                        px[y * size + x] = new Color(1f, 1f, 1f, a);
+                    }
+                }
+                tex.SetPixels(px);
+                tex.Apply();
+                _ring = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+                return _ring;
+            }
+        }
+
         /// <summary>A white triangle pointing right.</summary>
         public static Sprite TriangleSprite
         {

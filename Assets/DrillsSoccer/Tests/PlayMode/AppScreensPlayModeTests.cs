@@ -1,6 +1,9 @@
 using System.Collections;
+using System.IO;
 using DrillsSoccer.Core;
+using DrillsSoccer.Core.Boards;
 using DrillsSoccer.Runtime;
+using DrillsSoccer.Runtime.Views;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,6 +13,14 @@ namespace DrillsSoccer.Tests
 {
     public class AppScreensPlayModeTests
     {
+        const string SamplePath = "Assets/DrillsSoccer/Tests/Data/sample-passing-triangle.json";
+
+        [SetUp]
+        public void ForgetSavedBoard()
+        {
+            PlayerPrefs.DeleteKey(AppUI.SaveKey);
+        }
+
         [UnityTearDown]
         public IEnumerator CleanScene()
         {
@@ -18,60 +29,31 @@ namespace DrillsSoccer.Tests
                 if (root.name.StartsWith("Code-based tests runner")) continue;
                 Object.Destroy(root);
             }
+            PlayerPrefs.DeleteKey(AppUI.SaveKey);
             yield return null;
         }
 
+        static IEnumerator StartApp(System.Action<AppBootstrap> got)
+        {
+            AppBootstrap app = new GameObject("App").AddComponent<AppBootstrap>();
+            yield return null;
+            yield return null; // let the canvas scaler settle
+            got(app);
+        }
+
         [UnityTest]
-        public IEnumerator EveryOfficialDrill_UsesOnlyShadersTheBuildKeeps()
+        public IEnumerator SampleDrill_UsesOnlyShadersTheBuildKeeps()
         {
             var player = new GameObject("TestDrillPlayer").AddComponent<DrillPlayer>();
-            foreach (Drill d in OfficialDrills.LoadAll())
+            player.LoadJson(File.ReadAllText(SamplePath));
+            player.Seek(player.Timeline.TotalDuration / 2f);
+            yield return null;
+            foreach (Renderer r in player.GetComponentsInChildren<Renderer>(true))
             {
-                player.Load(d);
-                player.Seek(player.Timeline.TotalDuration / 2f);
-                yield return null;
-                foreach (Renderer r in player.GetComponentsInChildren<Renderer>(true))
-                {
-                    Assert.IsNotNull(r.sharedMaterial, $"{d.id}: {r.name} has no material");
-                    CollectionAssert.Contains(Materials.RequiredShaders, r.sharedMaterial.shader.name,
-                        $"{d.id}: {r.name} uses '{r.sharedMaterial.shader.name}', which the build may strip (pink)");
-                }
+                Assert.IsNotNull(r.sharedMaterial, $"{r.name} has no material");
+                CollectionAssert.Contains(Materials.RequiredShaders, r.sharedMaterial.shader.name,
+                    $"{r.name} uses '{r.sharedMaterial.shader.name}', which the build may strip (pink)");
             }
-        }
-
-        [UnityTest]
-        public IEnumerator Library_ShowsAllDrills_AndFiltersByCategory()
-        {
-            AppBootstrap app = new GameObject("App").AddComponent<AppBootstrap>();
-            yield return null;
-            Assert.AreEqual(6, app.Drills.Count);
-            Assert.AreEqual(6, app.UI.Library.VisibleCardCount);
-            app.UI.Library.SetFilter("Finishing");
-            Assert.AreEqual(2, app.UI.Library.VisibleCardCount);
-            app.UI.Library.SetFilter("All");
-            Assert.AreEqual(6, app.UI.Library.VisibleCardCount);
-        }
-
-        [UnityTest]
-        public IEnumerator OpeningADrill_PlaysIt_AndBackReturnsToTheLibrary()
-        {
-            AppBootstrap app = new GameObject("App").AddComponent<AppBootstrap>();
-            yield return null;
-            DrillPlayer player = Object.FindAnyObjectByType<DrillPlayer>();
-
-            app.UI.OpenDrill(app.Drills[2]);
-            Assert.IsTrue(app.UI.Viewer.IsVisible);
-            Assert.IsFalse(app.UI.Library.Root.gameObject.activeSelf);
-            Assert.AreEqual(app.Drills[2].id, player.Timeline.Drill.id);
-            Assert.IsTrue(player.IsPlaying);
-            float before = player.CurrentTime;
-            for (int i = 0; i < 5; i++) yield return null;
-            Assert.Greater(player.CurrentTime, before, "the drill does not play");
-
-            app.UI.ShowLibrary();
-            Assert.IsFalse(app.UI.Viewer.IsVisible);
-            Assert.IsTrue(app.UI.Library.Root.gameObject.activeSelf);
-            Assert.IsFalse(player.IsPlaying);
         }
 
         [UnityTest]
@@ -79,13 +61,136 @@ namespace DrillsSoccer.Tests
         {
             var player = new GameObject("TestDrillPlayer").AddComponent<DrillPlayer>();
             player.loop = true;
-            player.Load(OfficialDrills.LoadAll()[0]);
+            player.LoadJson(File.ReadAllText(SamplePath));
             player.Advance(player.Timeline.TotalDuration + 1f);
             Assert.IsTrue(player.IsFinished);
             float deadline = Time.realtimeSinceStartup + 5f;
             while (!player.IsPlaying && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.IsTrue(player.IsPlaying, "did not loop");
             Assert.Less(player.CurrentTime, 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator App_OpensOnTheBoard_With11Players()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            Assert.IsTrue(app.UI.BoardView.Root.gameObject.activeSelf);
+            Assert.IsFalse(app.UI.DrillsVisible);
+            Assert.AreEqual(11, app.UI.BoardView.VisibleMarkerCount);
+            Assert.AreEqual(1f, app.UI.BoardView.Zoom);
+            Assert.IsFalse(app.UI.BoardView.FitVisible, "Fit only shows when zoomed in");
+
+            app.Board.SetShowOpponent(true);
+            Assert.AreEqual(22, app.UI.BoardView.VisibleMarkerCount);
+            app.Board.SetFormat(7);
+            yield return null;
+            Assert.AreEqual(14, app.UI.BoardView.VisibleMarkerCount);
+            app.Board.SetShowOpponent(false);
+            Assert.AreEqual(7, app.UI.BoardView.VisibleMarkerCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Markers_SitWhereTheBoardSays()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            BoardView view = app.UI.BoardView;
+            BoardPlayer p = app.Board.Find("h9");
+            Vector2 m = view.ScreenToMetres(view.MarkerScreenPosition("h9"));
+            Assert.AreEqual(p.x, m.x, 0.1f);
+            Assert.AreEqual(p.y, m.y, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator DroppingASubNearAPlayer_AtFit_SwapsThem()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            BoardView view = app.UI.BoardView;
+            Assert.AreEqual(1f, view.Zoom);
+
+            // Not on the marker: 4 m to its right, the kind of miss a finger makes at Fit.
+            Vector2 near = view.MarkerScreenPosition("h9") + new Vector2(4f * view.PointsPerMetre * AppUI.Scale, 0f);
+            Assert.AreEqual("h9", view.TargetAt(near)?.id);
+            Assert.IsTrue(view.DropSubAt(0, near));
+            Assert.AreEqual(12, app.Board.Find("h9").number);
+            Assert.AreEqual(10, app.Board.Bench[0].number);
+            yield return null;
+            Assert.AreEqual("12", view.MarkerNumberText("h9"));
+
+            // Far from everyone (off the pitch): nothing happens.
+            Assert.IsFalse(view.DropSubAt(0, new Vector2(1f, 1f)));
+        }
+
+        [UnityTest]
+        public IEnumerator Zoom_ShowsFit_AndFitGoesBack()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            BoardView view = app.UI.BoardView;
+            Vector2 before = view.MarkerScreenPosition("h5");
+            view.ZoomAround(view.MarkerScreenPosition("h5"), 2.5f);
+            Assert.AreEqual(2.5f, view.Zoom, 0.001f);
+            Assert.IsTrue(view.FitVisible);
+            Assert.Less(Vector2.Distance(before, view.MarkerScreenPosition("h5")), 2f, "zoom keeps the point under the fingers");
+            view.SetZoom(10f);
+            Assert.AreEqual(BoardView.MaxZoom, view.Zoom);
+            view.FitToPitch();
+            Assert.AreEqual(1f, view.Zoom);
+            Assert.IsFalse(view.FitVisible);
+            Assert.Less(Vector2.Distance(before, view.MarkerScreenPosition("h5")), 0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator EditingInPlace_ChangesNumberAndName()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            BoardView view = app.UI.BoardView;
+
+            view.EditInline("h1", false);
+            Assert.IsTrue(view.IsEditing);
+            view.TypeInEditor("7");
+            Assert.IsFalse(view.IsEditing);
+            Assert.AreEqual(7, app.Board.Find("h1").number);
+            Assert.AreEqual("7", view.MarkerNumberText("h1"));
+
+            view.EditInline("h1", true);
+            view.TypeInEditor("Kim");
+            Assert.AreEqual("Kim", app.Board.Find("h1").name);
+
+            view.EditBench(2);
+            Assert.IsTrue(view.IsEditing);
+            view.TypeInEditor("Jo");
+            Assert.AreEqual("Jo", app.Board.Bench[2].name);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Board_IsSaved_AndComesBackNextTime()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            app.Board.SetFormat(9);
+            app.Board.SetName("h2", "Noor");
+            app.UI.SaveNow();
+            Board loaded = AppUI.LoadBoard();
+            Assert.AreEqual(9, loaded.Home.Count);
+            Assert.AreEqual("Noor", loaded.Find("h2").name);
+        }
+
+        [UnityTest]
+        public IEnumerator DrillsTab_ShowsTheComingSoonScreen()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            app.UI.ShowDrills();
+            Assert.IsTrue(app.UI.DrillsVisible);
+            Assert.IsFalse(app.UI.BoardView.Root.gameObject.activeSelf);
+            app.UI.ShowBoard();
+            Assert.IsFalse(app.UI.DrillsVisible);
+            Assert.IsTrue(app.UI.BoardView.Root.gameObject.activeSelf);
         }
     }
 }

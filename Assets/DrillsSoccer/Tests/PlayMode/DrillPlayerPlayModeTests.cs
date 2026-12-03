@@ -10,7 +10,7 @@ namespace DrillsSoccer.Tests
 {
     public class DrillPlayerPlayModeTests
     {
-        static string SampleJson() => Resources.Load<TextAsset>(AppBootstrap.SampleDrillResource).text;
+        static string SampleJson() => System.IO.File.ReadAllText("Assets/DrillsSoccer/Tests/Data/sample-passing-triangle.json");
 
         static DrillPlayer NewPlayer()
         {
@@ -106,15 +106,16 @@ namespace DrillsSoccer.Tests
         }
 
         [UnityTest]
-        public IEnumerator AppBootstrap_LoadsSampleWithoutErrors()
+        public IEnumerator AppBootstrap_StartsOnTheBoardWithoutErrors()
         {
-            new GameObject("App").AddComponent<AppBootstrap>();
+            // The app no longer opens a drill (the drill player returns with the drill editor);
+            // it starts on the formation board. Any logged error fails this test.
+            AppBootstrap app = new GameObject("App").AddComponent<AppBootstrap>();
             yield return null;
             yield return null;
 
-            DrillPlayer player = Object.FindAnyObjectByType<DrillPlayer>();
-            Assert.IsNotNull(player, "bootstrap did not create a DrillPlayer");
-            Assert.IsNotNull(player.Timeline, "sample drill did not load");
+            Assert.IsNotNull(app.UI, "bootstrap did not build the screens");
+            Assert.IsNotNull(app.Board, "no formation board");
             Assert.IsNotNull(Camera.main, "no camera");
         }
     }
