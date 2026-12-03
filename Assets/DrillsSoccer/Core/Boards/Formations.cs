@@ -70,7 +70,12 @@ namespace DrillsSoccer.Core.Boards
             return names;
         }
 
-        public static bool Has(int format, string name) => IsFormat(format) && Names(format).Contains(name);
+        public static bool Has(int format, string name)
+        {
+            if (!IsFormat(format)) return false;
+            foreach (var s in Get(format).shapes) if (s.Key == name) return true;
+            return false;
+        }
 
         public static string Default(int format) => Names(format)[0];
 
