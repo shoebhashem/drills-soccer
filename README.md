@@ -1,8 +1,11 @@
 # Drills Soccer
 
-A soccer drill library for coaches. Official drills are visible to everyone, and coaches can build their own
-drills by placing players and choosing passes, receives and runs (including the foot and the part of the foot).
-The app animates each drill.
+A tactics board and drill app for coaches. The app opens on a 2D formation board: pick a team size (11, 9, 7
+or 5-a-side) and a formation, drag any player (yours or the opponent's), double tap a number or name to change it
+in place, pinch to zoom, and drag a sub from the bench onto a player to swap them. The board is saved on the phone.
+
+Next: a 2D drill editor (players, cones, mannequins, passes and runs) with 3D playback, then sign-in and
+official drills shared with every user.
 
 Unity 6.3 LTS (`6000.3.28f1`), C#, one codebase for Android and iOS.
 
@@ -10,12 +13,13 @@ Unity 6.3 LTS (`6000.3.28f1`), C#, one codebase for Android and iOS.
 
 | Folder | What it holds |
 | --- | --- |
+| `Assets/DrillsSoccer/Core/Boards` | The formation board: team sizes, pitch sizes, formations (`Formations`) and every board rule (`Board`: moving, subs, names, undo, saving). No Unity dependency. |
 | `Assets/DrillsSoccer/Core` | The drill format (data model), JSON reading/writing with versioning, and the timeline that computes where everything is at any moment. No Unity dependency. |
-| `Assets/DrillsSoccer/Runtime` | `DrillPlayer` (pitch, equipment, human-like `PlayerFigure`s, ball and movement lines), `DrillCameraRig` (3D / top view), `Materials` (the only place materials are made, see the pink note below), `OfficialDrills`, `AppBootstrap` (entry point). |
-| `Assets/DrillsSoccer/Runtime/Views` | The screens, built in code with uGUI: drill library, drill viewer, details panel. |
+| `Assets/DrillsSoccer/Runtime` | `DrillPlayer` (pitch, equipment, human-like `PlayerFigure`s, ball and movement lines), `DrillCameraRig` (3D / top view), `Materials` (the only place materials are made, see the pink note below), `AppBootstrap` (entry point). The drill player is kept for drill playback in the next release. |
+| `Assets/DrillsSoccer/Runtime/Board` | The board screen (`BoardView`, plus its touch handlers) and the pitch drawing (`PitchTexture`). |
+| `Assets/DrillsSoccer/Runtime/Views` | The screens, built in code with uGUI: `AppUI` (canvas, tab bar, saving the board) and `UiKit` helpers. |
 | `Assets/DrillsSoccer/Editor` | `BuildScript`: all player/build settings in code (package name `com.drillsoccer.app`), used by CI. |
-| `Assets/DrillsSoccer/Tests` | EditMode tests (format and timing) and PlayMode tests (the sample drill plays through). |
-| `Assets/Resources/Drills` | The 6 official drills (JSON). |
+| `Assets/DrillsSoccer/Tests` | EditMode tests (board rules, drill format and timing) and PlayMode tests (board screen, sample drill plays through). `Tests/Data` holds the sample drill used only by tests. |
 | `.github/workflows` | CI: tests on every pull request; signed Android build to Firebase App Distribution on merge to `main`. |
 
 The `Main` scene is created by code (menu **Drills Soccer → Open Main Scene**, and automatically during CI builds).
@@ -97,4 +101,4 @@ A Unity build leaves out every shader that no asset references. The app creates 
 shader was left out and Unity drew everything in its "missing shader" pink. Now every material comes from
 `Materials`, which uses only the shaders in `Materials.RequiredShaders`, and `BuildScript.EnsureShadersIncluded`
 adds those to *Always Included Shaders* before each build. Two tests guard this: one checks the build setting,
-the other checks every renderer of every official drill uses one of those shaders.
+the other checks every renderer of the sample drill uses one of those shaders.

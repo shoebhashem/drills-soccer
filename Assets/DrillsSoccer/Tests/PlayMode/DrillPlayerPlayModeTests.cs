@@ -10,7 +10,7 @@ namespace DrillsSoccer.Tests
 {
     public class DrillPlayerPlayModeTests
     {
-        static string SampleJson() => Resources.Load<TextAsset>(AppBootstrap.SampleDrillResource).text;
+        static string SampleJson() => System.IO.File.ReadAllText("Assets/DrillsSoccer/Tests/Data/sample-passing-triangle.json");
 
         static DrillPlayer NewPlayer()
         {
