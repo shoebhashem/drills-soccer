@@ -167,7 +167,7 @@ namespace DrillsSoccer.Runtime.Views
         /// <summary>Draws a tray icon (an item, or the ball) into a 30 point box.</summary>
         public static VectorGraphic DrawIcon(RectTransform box, string type, float alpha)
         {
-            VectorGraphic g = box.gameObject.AddComponent<VectorGraphic>();
+            VectorGraphic g = VectorGraphic.Add(box.gameObject);
             var c = new DrillCanvas(g, null, 9f);
             c.Begin();
             if (type == "ball") c.Ball(Vector2.zero, 7f);

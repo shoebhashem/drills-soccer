@@ -55,7 +55,7 @@ namespace DrillsSoccer.Runtime.Views
             shapes.anchorMin = shapes.anchorMax = Vector2.zero;
             shapes.pivot = Vector2.zero;
             shapes.sizeDelta = Vector2.zero;
-            VectorGraphic g = shapes.gameObject.AddComponent<VectorGraphic>();
+            VectorGraphic g = VectorGraphic.Add(shapes.gameObject);
             RectTransform labels = UiKit.Node(Origin, "Labels");
             labels.anchorMin = labels.anchorMax = Vector2.zero;
             labels.pivot = Vector2.zero;
@@ -165,7 +165,7 @@ namespace DrillsSoccer.Runtime.Views
             shapes.anchorMin = shapes.anchorMax = Vector2.zero;
             shapes.pivot = Vector2.zero;
             shapes.sizeDelta = Vector2.zero;
-            VectorGraphic g = shapes.gameObject.AddComponent<VectorGraphic>();
+            VectorGraphic g = VectorGraphic.Add(shapes.gameObject);
             RectTransform labels = UiKit.Node(layer, "Labels");
             labels.anchorMin = labels.anchorMax = Vector2.zero;
             labels.pivot = Vector2.zero;

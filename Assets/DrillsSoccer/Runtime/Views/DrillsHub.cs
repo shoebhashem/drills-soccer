@@ -334,7 +334,7 @@ namespace DrillsSoccer.Runtime.Views
             shapes.anchorMin = shapes.anchorMax = Vector2.zero;
             shapes.pivot = Vector2.zero;
             shapes.sizeDelta = Vector2.zero;
-            VectorGraphic g = shapes.gameObject.AddComponent<VectorGraphic>();
+            VectorGraphic g = VectorGraphic.Add(shapes.gameObject);
             var c = new DrillCanvas(g, null, a.R);
             var e = new DrillEngine(d);
             DrillState s = e.StartState();
@@ -407,7 +407,7 @@ namespace DrillsSoccer.Runtime.Views
                 // A dashed box on the pitch: the custom area.
                 RectTransform origin = UiKit.Node(pic.rectTransform, "Box");
                 Widgets.Center(origin, Vector2.zero, Vector2.zero);
-                VectorGraphic g = origin.gameObject.AddComponent<VectorGraphic>();
+                VectorGraphic g = VectorGraphic.Add(origin.gameObject);
                 Vector2 c0 = new Vector2(-tw * k / 2f + (DrillArea.Margin + 18f) * k, tl * k / 2f - (DrillArea.Margin + 40f) * k);
                 Vector2 c1 = c0 + new Vector2(30f * k, -42f * k);
                 g.Polygon(new[] { c0, new Vector2(c1.x, c0.y), c1, new Vector2(c0.x, c1.y) }, new Color(1f, 1f, 1f, 0.12f));

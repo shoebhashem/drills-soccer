@@ -7,8 +7,16 @@ namespace DrillsSoccer.Runtime.Views
     /// <summary>A UI graphic that draws simple shapes (circles, rings, polygons, lines, rounded boxes)
     /// into one mesh, in its own local units. The drill views draw in metres and scale the parent,
     /// so one redraw is one mesh no matter how much is on the pitch.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public class VectorGraphic : MaskableGraphic
     {
+        /// <summary>Adds a VectorGraphic with the CanvasRenderer every graphic needs.</summary>
+        public static VectorGraphic Add(GameObject go)
+        {
+            if (go.GetComponent<CanvasRenderer>() == null) go.AddComponent<CanvasRenderer>();
+            return go.AddComponent<VectorGraphic>();
+        }
+
         readonly List<UIVertex> _verts = new List<UIVertex>();
         readonly List<int> _tris = new List<int>();
 
