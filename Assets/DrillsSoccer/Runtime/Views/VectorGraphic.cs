@@ -137,20 +137,23 @@ namespace DrillsSoccer.Runtime.Views
                 if (roundEnds) Circle(pts[pts.Count - 1], r, color, seg);
                 return;
             }
-            // Dashes run along the whole path, carrying across corners.
-            float period = dash + gap, s = 0f;
+            // Dashes run along the whole path, carrying across corners. Each piece (a dash or a
+            // gap) has a length left; no modulo, so float error can't stall the walk.
+            if (gap <= 0f) gap = dash;
+            bool on = true;
+            float left = dash;
             for (int i = 0; i + 1 < pts.Count; i++)
             {
                 Vector2 a = pts[i], b = pts[i + 1];
                 float len = Vector2.Distance(a, b);
                 if (len < 1e-5f) continue;
                 float u = 0f;
-                while (u < len)
+                int guard = 0;
+                while (u < len && guard++ < 4000)
                 {
-                    float phase = s % period;
-                    if (phase < dash)
+                    float take = Mathf.Min(left, len - u);
+                    if (on)
                     {
-                        float take = Mathf.Min(dash - phase, len - u);
                         Vector2 p = Vector2.Lerp(a, b, u / len), q = Vector2.Lerp(a, b, (u + take) / len);
                         Line(p, q, width, color);
                         if (roundEnds)
@@ -158,14 +161,13 @@ namespace DrillsSoccer.Runtime.Views
                             Circle(p, r, color, seg);
                             Circle(q, r, color, seg);
                         }
-                        u += take;
-                        s += take;
                     }
-                    else
+                    u += take;
+                    left -= take;
+                    if (left <= 1e-4f)
                     {
-                        float skip = Mathf.Min(period - phase, len - u);
-                        u += skip;
-                        s += skip;
+                        on = !on;
+                        left = on ? dash : gap;
                     }
                 }
             }
