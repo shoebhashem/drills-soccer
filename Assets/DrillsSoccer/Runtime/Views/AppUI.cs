@@ -6,6 +6,7 @@ using UnityEngine.UI;
 namespace DrillsSoccer.Runtime.Views
 {
     /// <summary>The app's screens: the formation board (landing screen) and the drills tab, with a tab bar.
+    /// The drills tab opens full-screen editor and playback screens, which hide the tab bar.
     /// Built in code on one canvas that is 390 points wide on every phone.</summary>
     public class AppUI : MonoBehaviour
     {
@@ -13,11 +14,12 @@ namespace DrillsSoccer.Runtime.Views
         public const float TabBarHeight = 58f;
 
         public BoardView BoardView { get; private set; }
-        public RectTransform DrillsScreen { get; private set; }
+        public DrillsHub Drills { get; private set; }
         public Board Board { get; private set; }
-        public bool DrillsVisible => DrillsScreen.gameObject.activeSelf;
+        public bool DrillsVisible => Drills.Visible;
+        public bool TabBarVisible => _tabBar.gameObject.activeSelf;
 
-        RectTransform _canvasRect;
+        RectTransform _canvasRect, _tabBar;
         Text _boardTab, _drillsTab;
         bool _dirty;
         float _saveAt;
@@ -47,37 +49,18 @@ namespace DrillsSoccer.Runtime.Views
             ui.Board = board;
             float bottom = TabBarHeight + BottomInset;
             ui.BoardView = new BoardView(ui._canvasRect, board, bottom);
-            ui.DrillsScreen = BuildDrillsScreen(ui._canvasRect);
+            ui.Drills = new DrillsHub(ui._canvasRect, bottom);
             ui.BuildTabBar();
+            ui.Drills.TabBarWanted += show => ui._tabBar.gameObject.SetActive(show);
             board.Changed += ui.MarkDirty;
             ui.ShowBoard();
             return ui;
         }
 
-        /// <summary>Until the drill editor arrives, the Drills tab says what is coming.</summary>
-        static RectTransform BuildDrillsScreen(RectTransform canvas)
-        {
-            RectTransform root = UiKit.Fill(UiKit.Node(canvas, "Drills"));
-            Image bg = root.gameObject.AddComponent<Image>();
-            bg.color = UiKit.Background;
-            float top = TopInset + 10f;
-            Text title = UiKit.Label(root, "Drills", 30, UiKit.Ink, true);
-            UiKit.PlaceWide(title.rectTransform, 16, 16, top, 36);
-
-            Image card = UiKit.Box(root, "Coming", UiKit.Surface, 20f);
-            UiKit.PlaceWide(card.rectTransform, 16, 16, top + 60, 150);
-            Text head = UiKit.Label(card.transform, "Drill editor is coming next", 18, UiKit.Ink, true);
-            UiKit.PlaceWide(head.rectTransform, 20, 20, 22, 26);
-            Text body = UiKit.Label(card.transform,
-                "You will be able to draw your own drills here: place players, cones and mannequins, " +
-                "add passes and runs, and watch them play back in 3D.", 14, UiKit.Muted);
-            UiKit.PlaceWide(body.rectTransform, 20, 20, 56, 80);
-            return root;
-        }
-
         void BuildTabBar()
         {
             RectTransform bar = UiKit.Node(_canvasRect, "TabBar");
+            _tabBar = bar;
             bar.anchorMin = new Vector2(0f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
@@ -101,13 +84,14 @@ namespace DrillsSoccer.Runtime.Views
             HorizontalLayoutGroup h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.childControlWidth = h.childControlHeight = true;
             h.childForceExpandWidth = h.childForceExpandHeight = true;
-            UiKit.TextButton(row, "Board", 15, UiKit.Surface, UiKit.Ink, 0, ShowBoard, out _boardTab);
+            UiKit.TextButton(row, "Formation board", 15, UiKit.Surface, UiKit.Ink, 0, ShowBoard, out _boardTab);
             UiKit.TextButton(row, "Drills", 15, UiKit.Surface, UiKit.Muted, 0, ShowDrills, out _drillsTab);
         }
 
         public void ShowBoard()
         {
-            DrillsScreen.gameObject.SetActive(false);
+            Drills.Hide();
+            _tabBar.gameObject.SetActive(true);
             BoardView.Root.gameObject.SetActive(true);
             _boardTab.color = UiKit.Accent;
             _drillsTab.color = UiKit.Muted;
@@ -117,7 +101,7 @@ namespace DrillsSoccer.Runtime.Views
         {
             BoardView.CloseEditor(true);
             BoardView.Root.gameObject.SetActive(false);
-            DrillsScreen.gameObject.SetActive(true);
+            Drills.ShowList();
             _boardTab.color = UiKit.Muted;
             _drillsTab.color = UiKit.Accent;
         }
@@ -143,6 +127,7 @@ namespace DrillsSoccer.Runtime.Views
         void LateUpdate()
         {
             if (BoardView.Root.gameObject.activeSelf) BoardView.Tick();
+            if (Drills.Visible) Drills.Tick();
             if (_dirty && Time.unscaledTime >= _saveAt) SaveNow();
         }
 

@@ -25,12 +25,15 @@ namespace DrillsSoccer.Runtime
 
         public float Facing => _face;
 
-        public static PlayerFigure Create(Transform parent, PlayerDef def)
+        public static PlayerFigure Create(Transform parent, PlayerDef def) => Create(parent, def, null, null);
+
+        /// <summary>A figure with its own kit colours (the drill editor's white, red and yellow teams).</summary>
+        public static PlayerFigure Create(Transform parent, PlayerDef def, Color? shirt, Color? shorts)
         {
             var go = new GameObject("Player " + def.id);
             go.transform.SetParent(parent, false);
             PlayerFigure f = go.AddComponent<PlayerFigure>();
-            f.Build(def);
+            f.Build(def, shirt, shorts);
             return f;
         }
 
@@ -45,10 +48,10 @@ namespace DrillsSoccer.Runtime
             }
         }
 
-        void Build(PlayerDef def)
+        void Build(PlayerDef def, Color? shirtOverride, Color? shortsOverride)
         {
-            Color shirt = ShirtColor(def);
-            Color shorts = def.role == PlayerRole.Goalkeeper || def.team == Team.Away ? Materials.Hex("#111418") : Materials.Hex("#F3F4F6");
+            Color shirt = shirtOverride ?? ShirtColor(def);
+            Color shorts = shortsOverride ?? (def.role == PlayerRole.Goalkeeper || def.team == Team.Away ? Materials.Hex("#111418") : Materials.Hex("#F3F4F6"));
 
             var body = new GameObject("Body").transform;
             body.SetParent(transform, false);

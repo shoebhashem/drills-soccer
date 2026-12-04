@@ -38,7 +38,7 @@ namespace DrillsSoccer.Runtime.Views
                 {
                     float x = (i + 0.5f) / ppm - margin;
                     bool inside = x >= 0 && x <= width && y >= 0 && y <= length;
-                    Color c = inside && ((int)(y / (length / bands)) % 2 == 1) ? (Color)GrassLight : Grass;
+                    Color c = inside && ((int)(y / (length / bands)) % 2 == 1) ? (Color)GrassLight : (Color)Grass;
 
                     // Distance to the nearest line, in metres.
                     float d = RectEdge(x, y, 0, 0, width, length);
