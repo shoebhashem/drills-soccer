@@ -78,7 +78,7 @@ namespace DrillsSoccer.Runtime.Views
             float screenH = Mathf.Max(1f, Screen.height) / AppUI.Scale;
             float top = AppUI.TopInset + 10f;
 
-            Text title = UiKit.Label(Root, "Board", 30, UiKit.Ink, true);
+            Text title = UiKit.Label(Root, "Formation board", 30, UiKit.Ink, true);
             UiKit.PlaceWide(title.rectTransform, Side, Side, top, 36);
             _subtitle = UiKit.Label(Root, "", 14, UiKit.Muted);
             UiKit.PlaceWide(_subtitle.rectTransform, Side, Side, top + 38, 18);

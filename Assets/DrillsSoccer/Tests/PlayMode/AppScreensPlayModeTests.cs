@@ -8,6 +8,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace DrillsSoccer.Tests
 {
@@ -181,16 +182,30 @@ namespace DrillsSoccer.Tests
         }
 
         [UnityTest]
-        public IEnumerator DrillsTab_ShowsTheComingSoonScreen()
+        public IEnumerator DrillsTab_ShowsTheDrillsList_AndBack()
         {
             AppBootstrap app = null;
             yield return StartApp(a => app = a);
             app.UI.ShowDrills();
             Assert.IsTrue(app.UI.DrillsVisible);
+            Assert.IsTrue(app.UI.Drills.List.Root.gameObject.activeSelf);
             Assert.IsFalse(app.UI.BoardView.Root.gameObject.activeSelf);
+            Assert.IsTrue(app.UI.TabBarVisible);
             app.UI.ShowBoard();
             Assert.IsFalse(app.UI.DrillsVisible);
             Assert.IsTrue(app.UI.BoardView.Root.gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator TheBoard_IsCalledFormationBoard()
+        {
+            AppBootstrap app = null;
+            yield return StartApp(a => app = a);
+            bool found = false;
+            foreach (Text t in app.UI.GetComponentsInChildren<Text>(true))
+                if (t.text == "Formation board") found = true;
+            Assert.IsTrue(found);
+            CollectionAssert.DoesNotContain(System.Array.ConvertAll(app.UI.GetComponentsInChildren<Text>(true), t => t.text), "Board");
         }
     }
 }
