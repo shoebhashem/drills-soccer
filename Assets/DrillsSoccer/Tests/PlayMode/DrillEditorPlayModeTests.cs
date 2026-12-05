@@ -228,6 +228,10 @@ namespace DrillsSoccer.Tests
             Assert.IsNotNull(passer, "the passer is an animated figure");
             Assert.IsNotNull(passer.Bone("RightLeg"), "the skeleton has its leg bones");
             Assert.IsNotNull(passer.Bone("Hips"));
+            Renderer shirt = passer.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name.Contains("Shirt"));
+            Assert.IsNotNull(shirt, "the Ch38 body has its shirt");
+            Assert.IsTrue(shirt.enabled);
+            Assert.IsNotNull(shirt.sharedMaterial.mainTexture, "the kit keeps its texture");
 
             // The ball leaves at the start of step 1: the passer is in the pass move.
             p.T = 0.05f;
