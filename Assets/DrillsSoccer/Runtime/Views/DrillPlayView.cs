@@ -278,7 +278,7 @@ namespace DrillsSoccer.Runtime.Views
             PlayFrame f = Playback.Frame(T);
             if (Is3D && _3d != null)
             {
-                _3d.Update(f, dt, Playing);
+                _3d.Update(f, dt, Playing, Playback.Frame(T + AnimatedFigure.Lead));
                 if (f.i != _lastStep) _3d.Arrows(f, Playback.E);
                 Labels3D(f);
             }
