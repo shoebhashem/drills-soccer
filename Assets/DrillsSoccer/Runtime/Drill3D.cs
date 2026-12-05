@@ -18,10 +18,19 @@ namespace DrillsSoccer.Runtime
         public RenderTexture Texture { get; private set; }
         public Transform Root { get; }
         public float FigureScale { get; private set; } = 1f;
-        public int FigureCount => _figs.Count;
+        public int FigureCount => _figs.Count + _rigs.Count;
+        /// <summary>How many players use the animated skeleton (the rest use the simple shapes).</summary>
+        public int AnimatedCount => _rigs.Count;
 
         readonly Light _sun;
         readonly Dictionary<string, PlayerFigure> _figs = new Dictionary<string, PlayerFigure>();
+        readonly Dictionary<string, AnimatedFigure> _rigs = new Dictionary<string, AnimatedFigure>();
+
+        public AnimatedFigure Rig(string id)
+        {
+            AnimatedFigure f;
+            return _rigs.TryGetValue(id, out f) ? f : null;
+        }
         readonly Dictionary<string, PlayerDef> _defs = new Dictionary<string, PlayerDef>();
         Transform _world, _ball, _arrows;
         DrillDoc _doc;
@@ -98,6 +107,7 @@ namespace DrillsSoccer.Runtime
             _a = d.area;
             if (_world != null) Object.Destroy(_world.gameObject);
             _figs.Clear();
+            _rigs.Clear();
             _defs.Clear();
             _world = new GameObject("World").transform;
             _world.SetParent(Root, false);
@@ -132,9 +142,19 @@ namespace DrillsSoccer.Runtime
                     };
                     Color shirt = it.type == DrillItem.Home ? UiKit.Hex("#F4F6F5") : DrillCanvas.PlayerColor(it.type);
                     Color shorts = it.type == DrillItem.Away ? UiKit.Hex("#7F1D1D") : it.type == DrillItem.Keeper ? UiKit.Hex("#3A3A3A") : UiKit.Hex("#1D2A4A");
-                    PlayerFigure f = PlayerFigure.Create(_world, def, shirt, shorts);
-                    f.transform.localScale = Vector3.one * (S / PlayerFigure.Scale);
-                    _figs[it.id] = f;
+                    Color socks = it.type == DrillItem.Home ? UiKit.Hex("#F4F6F5") : shirt;
+                    AnimatedFigure rig = AnimatedFigure.Create(_world, it.id, shirt, shorts, socks);
+                    if (rig != null)
+                    {
+                        rig.transform.localScale = Vector3.one * (S * PlayerFigure.HeadTop / PlayerFigure.Scale / AnimatedFigure.Height);
+                        _rigs[it.id] = rig;
+                    }
+                    else
+                    {
+                        PlayerFigure f = PlayerFigure.Create(_world, def, shirt, shorts);
+                        f.transform.localScale = Vector3.one * (S / PlayerFigure.Scale);
+                        _figs[it.id] = f;
+                    }
                     _defs[it.id] = def;
                 }
                 else Equipment(it, S);
@@ -379,9 +399,21 @@ namespace DrillsSoccer.Runtime
         // ---------- Frames ----------
 
         /// <summary>Moves everything to frame <paramref name="f"/>. <paramref name="dt"/> drives the running legs.</summary>
-        public void Update(PlayFrame f, float dt, bool playing)
+        public void Update(PlayFrame f, float dt, bool playing) => Update(f, dt, playing, null);
+
+        /// <summary>As above; <paramref name="ahead"/> is the frame <see cref="AnimatedFigure.Lead"/> seconds
+        /// later, so a player can wind up before the ball leaves.</summary>
+        public void Update(PlayFrame f, float dt, bool playing, PlayFrame ahead)
         {
             if (_doc == null) return;
+            foreach (var kv in _rigs)
+            {
+                Vec2 p;
+                if (!f.pos.TryGetValue(kv.Key, out p)) continue;
+                Vector3 pos = W(_a, p);
+                Vector3? look = f.ball.HasValue ? W(_a, f.ball.Value) : (Vector3?)null;
+                kv.Value.Pose(pos, look, CueFor(kv.Key, p, f, ahead), playing ? dt : 0f);
+            }
             foreach (var kv in _figs)
             {
                 Vec2 p;
@@ -435,6 +467,40 @@ namespace DrillsSoccer.Runtime
                 _ball.localPosition = now;
             }
             else _ball.gameObject.SetActive(false);
+        }
+
+        static string MoveFor(DrillAct a) => a != null && (a.t == DrillAct.Shot || a.IsCross) ? AnimatedFigure.Kick : AnimatedFigure.Pass;
+
+        AnimatedFigure.Cue CueFor(string id, Vec2 p, PlayFrame f, PlayFrame ahead)
+        {
+            if (f.touchId == id && f.touchKind == "strike")
+            {
+                Vec2? to = f.ballAct != null ? DirTarget(f) : null;
+                return new AnimatedFigure.Cue
+                {
+                    move = MoveFor(f.ballAct),
+                    sinceTouch = f.t,
+                    left = f.touchFoot == "L",
+                    facing = to.HasValue ? W(_a, to.Value) : (Vector3?)null,
+                };
+            }
+            if (f.touchId == id && f.touchKind == "receive")
+            {
+                Vec2 from = f.ballAct != null && f.s0.pos.ContainsKey(f.ballAct.p) ? f.s0.pos[f.ballAct.p] : p;
+                return new AnimatedFigure.Cue { move = AnimatedFigure.Receive, left = f.touchFoot == "L", facing = W(_a, from) };
+            }
+            if (ahead != null && ahead.i != f.i && ahead.touchId == id && ahead.touchKind == "strike" && ahead.t < AnimatedFigure.Lead)
+            {
+                Vec2? to = ahead.ballAct != null ? DirTarget(ahead) : null;
+                return new AnimatedFigure.Cue
+                {
+                    move = MoveFor(ahead.ballAct),
+                    sinceTouch = ahead.t - AnimatedFigure.Lead,
+                    left = ahead.touchFoot == "L",
+                    facing = to.HasValue ? W(_a, to.Value) : (Vector3?)null,
+                };
+            }
+            return null;
         }
 
         Vec2? DirTarget(PlayFrame f) => new DrillEngine(_doc).TargetPt(f.ballAct, f.s1.pos);
@@ -556,9 +622,13 @@ namespace DrillsSoccer.Runtime
         /// <summary>Where a player's head is on the 3D picture (0..1 across and up), for the labels drawn over it. Null when behind the camera.</summary>
         public Vector2? LabelSpot(string id, float above)
         {
+            Transform t = null;
             PlayerFigure f;
-            if (!_figs.TryGetValue(id, out f)) return null;
-            Vector3 v = Camera.WorldToViewportPoint(f.transform.position + Vector3.up * above * FigureScale);
+            AnimatedFigure r;
+            if (_rigs.TryGetValue(id, out r)) t = r.transform;
+            else if (_figs.TryGetValue(id, out f)) t = f.transform;
+            if (t == null) return null;
+            Vector3 v = Camera.WorldToViewportPoint(t.position + Vector3.up * above * FigureScale);
             if (v.z <= 0f) return null;
             return new Vector2(v.x, v.y);
         }

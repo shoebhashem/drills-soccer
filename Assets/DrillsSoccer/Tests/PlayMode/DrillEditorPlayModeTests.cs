@@ -190,6 +190,7 @@ namespace DrillsSoccer.Tests
             yield return null;
             Assert.IsNotNull(p.Scene);
             Assert.AreEqual(5, p.Scene.FigureCount);
+            Assert.AreEqual(5, p.Scene.AnimatedCount, "every player uses the animated skeleton from Resources/Players");
             Assert.IsNotNull(p.Scene.Texture);
             foreach (Renderer r in p.Scene.Root.GetComponentsInChildren<Renderer>(true))
             {
@@ -209,6 +210,40 @@ namespace DrillsSoccer.Tests
             p.SetView(false);
             p.Render(0f);
             StringAssert.Contains("E passes", p.Caption);
+        }
+
+        [UnityTest]
+        public IEnumerator Players_StandJogAndPass_OnTheSkeleton()
+        {
+            DrillsHub hub = null;
+            yield return OpenDrills(h => hub = h);
+            DrillDoc d = DrillSamples.Square();
+            hub.Play(d, false);
+            yield return null;
+            DrillPlayView p = hub.Player;
+            p.SetView(true);
+            yield return null;
+            DrillAct first = DrillEngine.BallAction(d.steps[0]);
+            AnimatedFigure passer = p.Scene.Rig(first.p);
+            Assert.IsNotNull(passer, "the passer is an animated figure");
+            Assert.IsNotNull(passer.Bone("RightLeg"), "the skeleton has its leg bones");
+            Assert.IsNotNull(passer.Bone("Hips"));
+
+            // The ball leaves at the start of step 1: the passer is in the pass move.
+            p.T = 0.05f;
+            p.Render(0.02f);
+            Assert.AreEqual(AnimatedFigure.Pass, passer.CurrentMove);
+
+            // Legs move while the drill plays.
+            Quaternion before = passer.Bone("RightUpLeg").localRotation;
+            for (int i = 0; i < 10; i++)
+            {
+                p.Advance(0.05f);
+                p.Render(0.05f);
+            }
+            Assert.Greater(Quaternion.Angle(before, passer.Bone("RightUpLeg").localRotation), 0.5f, "the leg swings");
+            float top = passer.Bone("HeadTop_End").position.y - passer.transform.position.y;
+            Assert.AreEqual(AnimatedFigure.Height * passer.transform.lossyScale.y, top, 0.6f * passer.transform.lossyScale.y, "about a player's height");
         }
     }
 }
