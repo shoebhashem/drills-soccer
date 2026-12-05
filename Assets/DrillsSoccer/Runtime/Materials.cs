@@ -39,6 +39,16 @@ namespace DrillsSoccer.Runtime
             return new Material(Find(LitShader)) { mainTexture = texture, color = Color.white, name = "Lit textured" };
         }
 
+        /// <summary>A shared, lit material with a texture tinted by a colour (white keeps the texture as it is).</summary>
+        public static Material LitTextured(Texture texture, Color tint)
+        {
+            string key = "litt" + (texture != null ? texture.GetInstanceID().ToString() : "-") + ColorUtility.ToHtmlStringRGBA(tint);
+            if (Cache.TryGetValue(key, out Material m) && m != null) return m;
+            m = new Material(Find(LitShader)) { mainTexture = texture, color = tint, name = "Lit textured " + key };
+            Cache[key] = m;
+            return m;
+        }
+
         /// <summary>A shared, unlit, see-through material (colour alpha is the opacity).</summary>
         public static Material Transparent(Color color)
         {
